@@ -1,0 +1,777 @@
+:root {
+  --ink: #3b5284;
+  --ink-soft: #6e82ad;
+  --paper: #fffbf2;
+  --paper-card: #ffffff;
+  --sky-soft: #bfeaff;
+  --peach-soft: #ffd4e5;
+  --lemon-soft: #ffeca8;
+  --mint-soft: #c9f2d4;
+
+  /* 按鈕暖奶油黃 */
+  --btn-top: #fff2a8;
+  --btn-mid: #ffd45e;
+  --btn-bottom: #ffb642;
+
+  /* 三級機率專屬字色（高機率／一般機率／低機率一眼分明） */
+  --tier-high-text: #2578cf;
+  --tier-high-bg: #e8f5ff;
+  --tier-high-border: #7bc0f7;
+  --tier-high-shadow: rgba(66, 153, 225, 0.28);
+
+  --tier-normal-text: #e34283;
+  --tier-normal-bg: #ffebf3;
+  --tier-normal-border: #ff8fbc;
+  --tier-normal-shadow: rgba(235, 86, 146, 0.3);
+
+  --tier-rare-text: #c96f00;
+  --tier-rare-bg: #fff5cc;
+  --tier-rare-border: #f5a623;
+  --tier-rare-shadow: rgba(245, 166, 35, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  font-family: "Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 20% 20%, #e5f6ff 0%, #fff6e8 52%, #ffeaf2 100%);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==============================
+   9:16 舞台容器（手機滿版 / 桌機精裝圓角框）
+============================== */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: calc(100dvh * 9 / 16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(28px, env(safe-area-inset-top) + 18px) 26px max(26px, env(safe-area-inset-bottom) + 16px);
+  background: var(--paper);
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color 0.6s ease;
+}
+
+@media (min-aspect-ratio: 10/16) {
+  .stage {
+    height: min(94dvh, 860px);
+    width: auto;
+    aspect-ratio: 9 / 16;
+    max-width: 94vw;
+    border-radius: 36px;
+    border: 3px solid var(--ink);
+    box-shadow:
+      0 12px 0 rgba(59, 82, 132, 0.14),
+      0 28px 70px rgba(59, 82, 132, 0.18);
+  }
+}
+
+/* ==============================
+   日系水彩粉彩背景與細點紙紋
+============================== */
+.ambient-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.watercolor {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.72;
+  transition: background 0.7s ease, opacity 0.7s ease;
+}
+
+.blob-sky {
+  width: 280px;
+  height: 280px;
+  top: -80px;
+  left: -60px;
+  background: var(--sky-soft);
+  animation: blobDrift 9s ease-in-out infinite alternate;
+}
+
+.blob-peach {
+  width: 270px;
+  height: 270px;
+  bottom: -70px;
+  right: -65px;
+  background: var(--peach-soft);
+  animation: blobDrift 11s ease-in-out infinite alternate-reverse;
+}
+
+.blob-lemon {
+  width: 230px;
+  height: 230px;
+  top: 42%;
+  left: 55%;
+  transform: translate(-50%, -50%);
+  background: var(--lemon-soft);
+  opacity: 0.55;
+  animation: blobDrift 13s ease-in-out infinite alternate;
+}
+
+/* 隨開獎等級微微渲染水彩氛圍 */
+.stage[data-tier="high"] .blob-lemon { background: #c5e6ff; opacity: 0.65; }
+.stage[data-tier="normal"] .blob-lemon { background: #ffcce1; opacity: 0.7; }
+.stage[data-tier="rare"] .blob-sky { background: #ffe494; opacity: 0.85; }
+.stage[data-tier="rare"] .blob-peach { background: #ffd085; opacity: 0.8; }
+
+.paper-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(59, 82, 132, 0.08) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+.stationery-frame {
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid rgba(59, 82, 132, 0.14);
+  border-radius: 24px;
+}
+
+.sparkle-corner {
+  position: absolute;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: rgba(59, 82, 132, 0.34);
+  background: transparent;
+}
+
+.sc-tl { top: 10px; left: 12px; }
+.sc-tr { top: 10px; right: 12px; }
+.sc-bl { bottom: 10px; left: 12px; }
+.sc-br { bottom: 10px; right: 12px; }
+
+/* ==============================
+   頂部刊頭：HAVE A MICE DAY
+============================== */
+.masthead {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.masthead-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(59, 82, 132, 0.22);
+  box-shadow: 0 4px 14px rgba(59, 82, 132, 0.07);
+}
+
+.masthead-text {
+  font-family: "Fredoka", "Chiron GoRound TC", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.pill-star {
+  font-size: 0.68rem;
+  color: #f4a836;
+}
+
+/* ==============================
+   中央主舞台（獎項展示槽 + 圓形按鈕）
+============================== */
+.center-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(26px, 5dvh, 42px);
+  padding: 6px 0;
+}
+
+.display-slot {
+  width: 100%;
+  min-height: 164px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 待機標題 */
+.idle-hero {
+  text-align: center;
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: #fff3c4;
+  border: 1.5px solid rgba(59, 82, 132, 0.22);
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.hero-title {
+  font-size: clamp(2rem, 8.2vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  padding-left: 0.1em;
+  color: var(--ink);
+  text-shadow:
+    0 3px 0 #ffffff,
+    0 6px 18px rgba(59, 82, 132, 0.12);
+}
+
+.hero-sub {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* ==============================
+   開獎結果卡（日系手帳卡片＋分級專屬色）
+============================== */
+.result-card {
+  position: relative;
+  width: 100%;
+  padding: 24px 20px 26px;
+  border-radius: 28px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid var(--ink);
+  box-shadow: 0 10px 0 rgba(59, 82, 132, 0.14), 0 18px 36px rgba(59, 82, 132, 0.12);
+  overflow: hidden;
+  animation: cardPop 0.52s cubic-bezier(0.22, 1.24, 0.36, 1) both;
+}
+
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  animation: sheenSweep 0.95s 0.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.result-tag {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+  border: 1.5px solid transparent;
+}
+
+.result-name {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2rem, 8.6vw, 2.55rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.24;
+  word-break: keep-all;
+}
+
+.result-wave {
+  position: relative;
+  z-index: 1;
+  width: 54px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 999px;
+  opacity: 0.8;
+}
+
+/* --- 高機率（37%）：清透蘇打藍 --- */
+.result-card.tier-high {
+  border-color: var(--tier-high-border);
+  box-shadow:
+    0 9px 0 #d5edff,
+    0 18px 34px var(--tier-high-shadow);
+}
+
+.result-card.tier-high .result-tag {
+  color: var(--tier-high-text);
+  background: var(--tier-high-bg);
+  border-color: #b7dfff;
+}
+
+.result-card.tier-high .result-name {
+  color: var(--tier-high-text);
+}
+
+.result-card.tier-high .result-wave {
+  background: #8ccaff;
+}
+
+/* --- 一般機率（5%）：草莓牛奶桃粉 --- */
+.result-card.tier-normal {
+  border-color: var(--tier-normal-border);
+  box-shadow:
+    0 9px 0 #ffd6e8,
+    0 18px 36px var(--tier-normal-shadow);
+}
+
+.result-card.tier-normal .result-tag {
+  color: var(--tier-normal-text);
+  background: var(--tier-normal-bg);
+  border-color: #ffb8d6;
+}
+
+.result-card.tier-normal .result-name {
+  color: var(--tier-normal-text);
+}
+
+.result-card.tier-normal .result-wave {
+  background: #ff9bc3;
+}
+
+/* --- 低機率（1% 鼠鼠布偶）：焦糖蜂蜜流金 --- */
+.result-card.tier-rare {
+  background: linear-gradient(180deg, #fffdf4 0%, #fff3c7 100%);
+  border-color: var(--tier-rare-border);
+  box-shadow:
+    0 9px 0 #f7cf72,
+    0 20px 44px var(--tier-rare-shadow);
+}
+
+.result-card.tier-rare .result-tag {
+  color: #6b3b00;
+  background: linear-gradient(90deg, #ffe57f, #ffc145, #ffe57f);
+  border-color: #f0a51d;
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.32);
+}
+
+.result-card.tier-rare .result-name {
+  background: linear-gradient(90deg, #c26a00 0%, #f59e0b 32%, #ffd042 50%, #e07b00 72%, #c26a00 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.85));
+  animation: goldShimmer 2.4s linear infinite;
+}
+
+.result-card.tier-rare .result-wave {
+  width: 72px;
+  background: linear-gradient(90deg, #ffd24d, #ff9900, #ffd24d);
+}
+
+/* 粉彩慶祝紙花粒子 */
+.spark-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spark-dot {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: sparkBurst 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==============================
+   中央日系軟萌立體圓形「抽獎」按鈕
+============================== */
+.button-stage {
+  position: relative;
+  width: 234px;
+  height: 234px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbit-outer {
+  inset: 0;
+  border: 1.5px dashed rgba(59, 82, 132, 0.22);
+  animation: spinSlow 28s linear infinite;
+}
+
+.orbit-pearl {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.pearl-a {
+  top: -6px;
+  left: 50%;
+  margin-left: -5.5px;
+  background: #ff9ec2;
+}
+
+.pearl-b {
+  bottom: -6px;
+  left: 50%;
+  margin-left: -5.5px;
+  background: #8ad8ff;
+}
+
+.orbit-inner {
+  inset: 17px;
+  border: 1.5px solid rgba(59, 82, 132, 0.1);
+}
+
+.button-halo {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.45) 0%, transparent 72%);
+  filter: blur(14px);
+  animation: haloPulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.draw-btn {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 3.5px solid var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--btn-top) 0%, var(--btn-mid) 56%, var(--btn-bottom) 100%);
+  box-shadow:
+    0 9px 0 var(--ink),
+    0 18px 34px rgba(255, 182, 66, 0.36),
+    inset 0 4px 6px rgba(255, 255, 255, 0.82);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.18s ease;
+  outline: none;
+  overflow: hidden;
+}
+
+/* 棉花糖感頂部高光 */
+.draw-btn-shine {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* 手繪感內圈虛線 */
+.draw-btn-stitch {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 2px dashed rgba(59, 82, 132, 0.32);
+  pointer-events: none;
+}
+
+.draw-btn-text {
+  position: relative;
+  z-index: 1;
+  font-size: 2.3rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.72);
+}
+
+.draw-btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+  transform: translateY(-2px);
+  box-shadow:
+    0 11px 0 var(--ink),
+    0 22px 38px rgba(255, 182, 66, 0.44),
+    inset 0 4px 6px rgba(255, 255, 255, 0.88);
+}
+
+.draw-btn:active:not(:disabled) {
+  transform: translateY(7px);
+  box-shadow:
+    0 2px 0 var(--ink),
+    0 8px 16px rgba(255, 182, 66, 0.26),
+    inset 0 2px 4px rgba(255, 255, 255, 0.6);
+}
+
+.draw-btn:focus-visible {
+  outline: 3px solid #ff8fbc;
+  outline-offset: 6px;
+}
+
+.draw-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* ==============================
+   底部品牌標誌：鼠鼠盒子 micebox
+============================== */
+.stage-footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+
+.footer-en {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  opacity: 0.82;
+}
+
+/* ==============================
+   最上層 GIF 播放遮罩（蓋過所有 UI）
+============================== */
+.gif-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(45, 62, 102, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fadeIn 0.18s ease both;
+}
+
+.gif-glow {
+  position: absolute;
+  width: min(92vw, 400px);
+  height: min(92vw, 400px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 178, 0.55) 0%, rgba(168, 228, 255, 0.25) 48%, transparent 72%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+/* 日系拍立得繪本畫框 */
+.gif-polaroid {
+  position: relative;
+  z-index: 1;
+  width: min(86vw, 352px);
+  padding: 14px 14px 18px;
+  border-radius: 32px;
+  background: #fffdf7;
+  border: 3.5px solid var(--ink);
+  box-shadow:
+    0 12px 0 rgba(59, 82, 132, 0.22),
+    0 26px 60px rgba(25, 38, 68, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: cardPop 0.32s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.gif-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2.5px solid rgba(59, 82, 132, 0.2);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gif-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.gif-progress {
+  width: 72%;
+  height: 6px;
+  border-radius: 999px;
+  background: #efe7d6;
+  overflow: hidden;
+}
+
+.gif-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #8ad8ff, #ff9ec2, #ffd257);
+}
+
+.gif-progress-bar.is-running {
+  animation: progressFill var(--gif-duration, 2400ms) linear forwards;
+}
+
+.gif-caption {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  color: var(--ink);
+}
+
+/* ==============================
+   工具與動畫
+============================== */
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sheenSweep {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes haloPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes blobDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(12px, 14px) scale(1.06); }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes progressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes sparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.5);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1.1);
+  }
+}

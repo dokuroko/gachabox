@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鼠鼠盒子 micebox｜幸運抽獎</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage" id="stage" data-tier="idle" aria-label="抽獎畫面">
+    <!-- 日系手繪質感背景：柔和粉彩水暈、極細點點紙紋、手帳風線框 -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="watercolor blob-sky"></div>
+      <div class="watercolor blob-peach"></div>
+      <div class="watercolor blob-lemon"></div>
+      <div class="paper-dots"></div>
+      <div class="stationery-frame">
+        <span class="sparkle-corner sc-tl">✦</span>
+        <span class="sparkle-corner sc-tr">✦</span>
+        <span class="sparkle-corner sc-bl">✦</span>
+        <span class="sparkle-corner sc-br">✦</span>
+      </div>
+    </div>
+
+    <!-- 頂部日系刊頭：HAVE A MICE DAY -->
+    <header class="masthead">
+      <div class="masthead-pill">
+        <span class="pill-star" aria-hidden="true">✦</span>
+        <span class="masthead-text">HAVE A MICE DAY</span>
+        <span class="pill-star" aria-hidden="true">✦</span>
+      </div>
+    </header>
+
+    <!-- 中央主舞台：獎項展示槽 + 圓形抽獎按鈕 -->
+    <section class="center-stage">
+      <!-- 獎項／待機展示槽（固定在圓形按鈕上方） -->
+      <div class="display-slot">
+        <!-- 待機標題 -->
+        <div class="idle-hero" id="idle-hero">
+          <div class="hero-badge">★ LUCKY GACHA ★</div>
+          <h1 class="hero-title">鼠鼠幸運抽獎</h1>
+          <p class="hero-sub">輕點下方按鈕，看看今天會遇見什麼好禮</p>
+        </div>
+
+        <!-- 開獎結果卡（播放完 GIF 後顯示於按鈕上方） -->
+        <article class="result-card hidden" id="result-card" aria-live="assertive">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="spark-layer" id="spark-layer" aria-hidden="true"></div>
+          <span class="result-tag" id="result-tag"></span>
+          <h2 class="result-name" id="result-name"></h2>
+          <div class="result-wave" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <!-- 中央圓形抽獎按鈕（永遠顯示「抽獎」） -->
+      <div class="button-stage">
+        <div class="orbit-ring orbit-outer" aria-hidden="true">
+          <span class="orbit-pearl pearl-a"></span>
+          <span class="orbit-pearl pearl-b"></span>
+        </div>
+        <div class="orbit-ring orbit-inner" aria-hidden="true"></div>
+        <div class="button-halo" aria-hidden="true"></div>
+
+        <button type="button" class="draw-btn" id="draw-btn" aria-label="抽獎">
+          <span class="draw-btn-shine" aria-hidden="true"></span>
+          <span class="draw-btn-stitch" aria-hidden="true"></span>
+          <span class="draw-btn-text">抽獎</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 底部品牌標誌：鼠鼠盒子 micebox -->
+    <footer class="stage-footer">
+      <span class="footer-brand">鼠鼠盒子 <span class="footer-en">micebox</span></span>
+      <span id="preload-status" class="sr-only" aria-live="polite"></span>
+    </footer>
+  </main>
+
+  <!-- 最上層 GIF 動畫遮罩（z-index 高於所有 UI） -->
+  <div class="gif-overlay hidden" id="gif-overlay" role="dialog" aria-modal="true" aria-label="抽獎動畫播放中">
+    <div class="gif-glow" aria-hidden="true"></div>
+    <div class="gif-polaroid">
+      <div class="gif-frame">
+        <img id="gif-player" class="gif-img" alt="抽獎動畫" />
+      </div>
+      <div class="gif-progress" aria-hidden="true">
+        <span class="gif-progress-bar" id="gif-progress-bar"></span>
+      </div>
+      <p class="gif-caption">抽獎中 ⋯ ♪</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
