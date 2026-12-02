@@ -2,8 +2,12 @@
   'use strict';
 
   // ==============================
-  // 抽獎設定（可直接調整動畫池與機率）
+  // 抽獎設定（可直接調整動畫池、機率與限量）
   // ==============================
+  const STORAGE_KEY = 'lottepage_claimed_counts';
+  const RESET_TAP_COUNT = 5;       // 連點頂部「HAVE A MICE DAY」5 下開啟攤主重置
+  const RESET_TAP_WINDOW_MS = 2500;
+
   // 動畫池（共 6 張 GIF；短循環動圖會播完整倍數約 2 秒，讓畫面節奏一致又好看）
   const GIF_POOL = [
     { src: 'diamon.gif', duration: 2400 }, // 24 幀 = 2.4 秒
@@ -15,12 +19,12 @@
   ];
 
   // 獎項權重（總計 = 100）
-  // 高機率 2 項各 37%、一般機率 5 項各 5%、低機率 1 項 1%
+  // 高機率 2 項各 37%、一般機率 5 項各 5%、低機率 1 項 1%（limit: 1 限定只抽出 1 次）
   const PRIZES = [
     { id: 1, name: '燙金明信片', weight: 37, tier: 'high' },
     { id: 2, name: '一般明信片', weight: 37, tier: 'high' },
     { id: 3, name: '印章',       weight: 5,  tier: 'normal' },
-    { id: 4, name: '鼠鼠布偶',   weight: 1,  tier: 'rare' },
+    { id: 4, name: '鼠鼠布偶',   weight: 1,  tier: 'rare', limit: 1 },
     { id: 5, name: '貼紙',       weight: 5,  tier: 'normal' },
     { id: 6, name: '束口袋',     weight: 5,  tier: 'normal' },
     { id: 7, name: '壓克力吊飾', weight: 5,  tier: 'normal' },
@@ -49,6 +53,7 @@
   // DOM 節點
   // ==============================
   const stageEl = document.getElementById('stage');
+  const mastheadPillEl = document.querySelector('.masthead-pill');
   const idleHeroEl = document.getElementById('idle-hero');
   const resultCardEl = document.getElementById('result-card');
   const resultTagEl = document.getElementById('result-tag');
@@ -67,8 +72,47 @@
   let activeObjectUrl = null;
   let gifQueue = [];
   let lastPlayedSrc = null;
+  let claimedCounts = loadClaimedCounts();
+  let resetTapCount = 0;
+  let resetTapTimer = null;
   const gifBlobCache = new Map();
   const preloadedImages = [];
+
+  // ==============================
+  // 限量獎項紀錄（同裝置跨重整保存）
+  // ==============================
+  function loadClaimedCounts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveClaimedCounts() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(claimedCounts));
+    } catch {
+      // 無痕模式或儲存受限時維持記憶體紀錄
+    }
+  }
+
+  function getClaimedCount(prizeId) {
+    return Number(claimedCounts[prizeId]) || 0;
+  }
+
+  function markPrizeClaimed(prize) {
+    if (!prize.limit) return;
+    claimedCounts[prize.id] = getClaimedCount(prize.id) + 1;
+    saveClaimedCounts();
+  }
+
+  function getAvailablePrizes() {
+    return PRIZES.filter((prize) => !prize.limit || getClaimedCount(prize.id) < prize.limit);
+  }
 
   // ==============================
   // 預載所有 GIF（零延遲且每次從第 1 幀開始播放）
@@ -156,7 +200,7 @@
   }
 
   // ==============================
-  // 機率抽獎（密碼學安全亂數）
+  // 機率抽獎（密碼學安全亂數 + 排除已抽完的限量獎項）
   // ==============================
   function secureRandomFloat() {
     if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
@@ -168,14 +212,15 @@
   }
 
   function pickPrize() {
-    const totalWeight = PRIZES.reduce((sum, item) => sum + item.weight, 0);
+    const pool = getAvailablePrizes();
+    const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
     let roll = secureRandomFloat() * totalWeight;
 
-    for (const prize of PRIZES) {
+    for (const prize of pool) {
       roll -= prize.weight;
       if (roll < 0) return prize;
     }
-    return PRIZES[PRIZES.length - 1];
+    return pool[pool.length - 1];
   }
 
   // ==============================
@@ -231,6 +276,39 @@
   }
 
   // ==============================
+  // 隱藏攤主重置（2.5 秒內連點頂部 HAVE A MICE DAY 5 下）
+  // ==============================
+  function handleSecretResetTap() {
+    if (isDrawing) return;
+
+    resetTapCount += 1;
+    window.clearTimeout(resetTapTimer);
+    resetTapTimer = window.setTimeout(() => {
+      resetTapCount = 0;
+    }, RESET_TAP_WINDOW_MS);
+
+    if (resetTapCount < RESET_TAP_COUNT) return;
+    resetTapCount = 0;
+    window.clearTimeout(resetTapTimer);
+
+    const limitedPrizes = PRIZES.filter((p) => p.limit);
+    const statusLines = limitedPrizes.map((p) => {
+      const remaining = Math.max(0, p.limit - getClaimedCount(p.id));
+      return `${p.name}：剩餘 ${remaining} / ${p.limit} 個`;
+    });
+
+    const ok = window.confirm(
+      `【攤主管理】\n${statusLines.join('\n')}\n\n是否要重置大鼠名額為滿額？`
+    );
+
+    if (ok) {
+      claimedCounts = {};
+      saveClaimedCounts();
+      window.alert('已重置！大鼠（鼠鼠布偶）名額已恢復為 1 個。');
+    }
+  }
+
+  // ==============================
   // 抽獎流程
   // ==============================
   function handleDraw() {
@@ -244,6 +322,7 @@
 
     window.setTimeout(() => {
       stopGifPlayback();
+      markPrizeClaimed(nextPrize);
       renderResult(nextPrize);
       isDrawing = false;
       drawBtnEl.disabled = false;
@@ -256,6 +335,9 @@
   function init() {
     preloadAllGifs();
     drawBtnEl.addEventListener('click', handleDraw);
+    if (mastheadPillEl) {
+      mastheadPillEl.addEventListener('click', handleSecretResetTap);
+    }
   }
 
   init();

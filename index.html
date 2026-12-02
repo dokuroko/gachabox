@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>鼠鼠盒子 micebox｜幸運抽獎</title>
+  <link rel="preload" as="image" href="background.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -11,21 +12,10 @@
 </head>
 <body>
   <main class="stage" id="stage" data-tier="idle" aria-label="抽獎畫面">
-    <!-- 日系手繪質感背景：柔和粉彩水暈、極細點點紙紋、手帳風線框 -->
-    <div class="ambient-bg" aria-hidden="true">
-      <div class="watercolor blob-sky"></div>
-      <div class="watercolor blob-peach"></div>
-      <div class="watercolor blob-lemon"></div>
-      <div class="paper-dots"></div>
-      <div class="stationery-frame">
-        <span class="sparkle-corner sc-tl">✦</span>
-        <span class="sparkle-corner sc-tr">✦</span>
-        <span class="sparkle-corner sc-bl">✦</span>
-        <span class="sparkle-corner sc-br">✦</span>
-      </div>
-    </div>
+    <!-- 隨抽獎等級微微點亮的橢圓窗光暈 -->
+    <div class="stage-aura" aria-hidden="true"></div>
 
-    <!-- 頂部日系刊頭：HAVE A MICE DAY -->
+    <!-- 頂部刊頭：HAVE A MICE DAY -->
     <header class="masthead">
       <div class="masthead-pill">
         <span class="pill-star" aria-hidden="true">✦</span>
@@ -34,15 +24,13 @@
       </div>
     </header>
 
-    <!-- 中央主舞台：獎項展示槽 + 圓形抽獎按鈕 -->
+    <!-- 中央橢圓視窗：獎項展示槽 + 圓形抽獎按鈕 -->
     <section class="center-stage">
-      <!-- 獎項／待機展示槽（固定在圓形按鈕上方） -->
       <div class="display-slot">
         <!-- 待機標題 -->
         <div class="idle-hero" id="idle-hero">
-          <div class="hero-badge">★ LUCKY GACHA ★</div>
           <h1 class="hero-title">鼠鼠幸運抽獎</h1>
-          <p class="hero-sub">輕點下方按鈕，看看今天會遇見什麼好禮</p>
+          <p class="hero-sub">點擊下方按鈕試試手氣！</p>
         </div>
 
         <!-- 開獎結果卡（播放完 GIF 後顯示於按鈕上方） -->
@@ -72,11 +60,7 @@
       </div>
     </section>
 
-    <!-- 底部品牌標誌：鼠鼠盒子 micebox -->
-    <footer class="stage-footer">
-      <span class="footer-brand">鼠鼠盒子 <span class="footer-en">micebox</span></span>
-      <span id="preload-status" class="sr-only" aria-live="polite"></span>
-    </footer>
+    <span id="preload-status" class="sr-only" aria-live="polite"></span>
   </main>
 
   <!-- 最上層 GIF 動畫遮罩（z-index 高於所有 UI） -->

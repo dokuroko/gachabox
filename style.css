@@ -1,28 +1,24 @@
 :root {
-  --ink: #3b5284;
-  --ink-soft: #6e82ad;
-  --paper: #fffbf2;
-  --paper-card: #ffffff;
-  --sky-soft: #bfeaff;
-  --peach-soft: #ffd4e5;
-  --lemon-soft: #ffeca8;
-  --mint-soft: #c9f2d4;
+  --ink: #8f5236;
+  --ink-blue: #4c6f96;
+  --ink-soft: #6f829c;
+  --paper: #ffffff;
 
-  /* 按鈕暖奶油黃 */
-  --btn-top: #fff2a8;
-  --btn-mid: #ffd45e;
-  --btn-bottom: #ffb642;
+  /* 按鈕暖奶油黃（呼應背景流星與鼠鼠色系） */
+  --btn-top: #fff3b0;
+  --btn-mid: #ffd25c;
+  --btn-bottom: #ffae3b;
 
-  /* 三級機率專屬字色（高機率／一般機率／低機率一眼分明） */
+  /* 三級機率專屬字色（小鼠／中鼠／大鼠一眼分明） */
   --tier-high-text: #2578cf;
   --tier-high-bg: #e8f5ff;
-  --tier-high-border: #7bc0f7;
-  --tier-high-shadow: rgba(66, 153, 225, 0.28);
+  --tier-high-border: #72c4f8;
+  --tier-high-shadow: rgba(66, 153, 225, 0.24);
 
   --tier-normal-text: #e34283;
   --tier-normal-bg: #ffebf3;
   --tier-normal-border: #ff8fbc;
-  --tier-normal-shadow: rgba(235, 86, 146, 0.3);
+  --tier-normal-shadow: rgba(235, 86, 146, 0.26);
 
   --tier-rare-text: #c96f00;
   --tier-rare-bg: #fff5cc;
@@ -42,8 +38,8 @@ body {
   width: 100%;
   height: 100%;
   font-family: "Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  color: var(--ink);
-  background: radial-gradient(circle at 20% 20%, #e5f6ff 0%, #fff6e8 52%, #ffeaf2 100%);
+  color: var(--ink-blue);
+  background: #ffffff;
   overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
@@ -51,233 +47,177 @@ body {
 
 body {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
+/* 桌機／寬螢幕提供柔和外圍底色，讓 9:16 舞台更立體 */
+@media (min-aspect-ratio: 10/16) {
+  html,
+  body {
+    background: radial-gradient(circle at 22% 18%, #e6f6ff 0%, #fff7ea 54%, #ffedf3 100%);
+  }
+}
+
 /* ==============================
-   9:16 舞台容器（手機滿版 / 桌機精裝圓角框）
+   9:16 精準舞台容器（對齊 background.webp 900x1600）
 ============================== */
 .stage {
   position: relative;
-  width: 100%;
-  height: 100dvh;
-  max-width: calc(100dvh * 9 / 16);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: max(28px, env(safe-area-inset-top) + 18px) 26px max(26px, env(safe-area-inset-bottom) + 16px);
-  background: var(--paper);
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
+  container-type: size;
+  background: #ffffff url("background.webp") center / 100% 100% no-repeat;
   overflow: hidden;
   isolation: isolate;
-  transition: background-color 0.6s ease;
 }
 
 @media (min-aspect-ratio: 10/16) {
   .stage {
     height: min(94dvh, 860px);
     width: auto;
-    aspect-ratio: 9 / 16;
     max-width: 94vw;
-    border-radius: 36px;
+    border-radius: 34px;
     border: 3px solid var(--ink);
     box-shadow:
-      0 12px 0 rgba(59, 82, 132, 0.14),
-      0 28px 70px rgba(59, 82, 132, 0.18);
+      0 10px 0 rgba(143, 82, 54, 0.14),
+      0 26px 64px rgba(76, 111, 150, 0.2);
   }
 }
 
-/* ==============================
-   日系水彩粉彩背景與細點紙紋
-============================== */
-.ambient-bg {
+/* 大獎開獎時於橢圓窗內散發淡淡金光氛圍 */
+.stage-aura {
   position: absolute;
-  inset: 0;
+  top: 47%;
+  left: 50%;
+  width: 68cqw;
+  height: 37cqh;
+  transform: translateX(-50%);
+  border-radius: 50%;
   pointer-events: none;
   z-index: 0;
-  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.45s ease, background 0.45s ease;
 }
 
-.watercolor {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(48px);
-  opacity: 0.72;
-  transition: background 0.7s ease, opacity 0.7s ease;
+.stage[data-tier="high"] .stage-aura {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(114, 212, 255, 0.18) 0%, transparent 72%);
 }
 
-.blob-sky {
-  width: 280px;
-  height: 280px;
-  top: -80px;
-  left: -60px;
-  background: var(--sky-soft);
-  animation: blobDrift 9s ease-in-out infinite alternate;
+.stage[data-tier="normal"] .stage-aura {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(255, 143, 188, 0.2) 0%, transparent 72%);
 }
 
-.blob-peach {
-  width: 270px;
-  height: 270px;
-  bottom: -70px;
-  right: -65px;
-  background: var(--peach-soft);
-  animation: blobDrift 11s ease-in-out infinite alternate-reverse;
+.stage[data-tier="rare"] .stage-aura {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(255, 214, 92, 0.34) 0%, transparent 72%);
 }
-
-.blob-lemon {
-  width: 230px;
-  height: 230px;
-  top: 42%;
-  left: 55%;
-  transform: translate(-50%, -50%);
-  background: var(--lemon-soft);
-  opacity: 0.55;
-  animation: blobDrift 13s ease-in-out infinite alternate;
-}
-
-/* 隨開獎等級微微渲染水彩氛圍 */
-.stage[data-tier="high"] .blob-lemon { background: #c5e6ff; opacity: 0.65; }
-.stage[data-tier="normal"] .blob-lemon { background: #ffcce1; opacity: 0.7; }
-.stage[data-tier="rare"] .blob-sky { background: #ffe494; opacity: 0.85; }
-.stage[data-tier="rare"] .blob-peach { background: #ffd085; opacity: 0.8; }
-
-.paper-dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(59, 82, 132, 0.08) 1.2px, transparent 1.2px);
-  background-size: 20px 20px;
-}
-
-.stationery-frame {
-  position: absolute;
-  inset: 14px;
-  border: 1.5px solid rgba(59, 82, 132, 0.14);
-  border-radius: 24px;
-}
-
-.sparkle-corner {
-  position: absolute;
-  font-size: 0.72rem;
-  line-height: 1;
-  color: rgba(59, 82, 132, 0.34);
-  background: transparent;
-}
-
-.sc-tl { top: 10px; left: 12px; }
-.sc-tr { top: 10px; right: 12px; }
-.sc-bl { bottom: 10px; left: 12px; }
-.sc-br { bottom: 10px; right: 12px; }
 
 /* ==============================
-   頂部刊頭：HAVE A MICE DAY
+   頂部刊頭：HAVE A MICE DAY（置於飛碟上方留白處）
 ============================== */
 .masthead {
-  position: relative;
+  position: absolute;
+  top: 1.5cqh;
+  left: 0;
+  right: 0;
   z-index: 2;
   display: flex;
   justify-content: center;
+  pointer-events: none;
 }
 
 .masthead-pill {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 18px;
+  gap: 1.8cqw;
+  padding: 0.65cqh 3.8cqw;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 2px solid rgba(59, 82, 132, 0.22);
-  box-shadow: 0 4px 14px rgba(59, 82, 132, 0.07);
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(143, 82, 54, 0.32);
+  box-shadow: 0 3px 10px rgba(143, 82, 54, 0.08);
 }
 
 .masthead-text {
   font-family: "Fredoka", "Chiron GoRound TC", sans-serif;
-  font-size: 0.8rem;
+  font-size: clamp(11px, 2.7cqw, 14px);
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--ink);
 }
 
 .pill-star {
-  font-size: 0.68rem;
+  font-size: clamp(9px, 2.2cqw, 12px);
   color: #f4a836;
 }
 
 /* ==============================
-   中央主舞台（獎項展示槽 + 圓形按鈕）
+   中央橢圓視窗互動區（精準落在 background.webp 中央白窗內）
 ============================== */
 .center-stage {
-  position: relative;
+  position: absolute;
+  top: 48.2cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68cqw;
+  height: 35.8cqh;
   z-index: 2;
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(26px, 5dvh, 42px);
-  padding: 6px 0;
+  gap: 1.9cqh;
 }
 
 .display-slot {
   width: 100%;
-  min-height: 164px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 /* 待機標題 */
 .idle-hero {
   text-align: center;
-  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  margin-bottom: 12px;
-  border-radius: 999px;
-  background: #fff3c4;
-  border: 1.5px solid rgba(59, 82, 132, 0.22);
-  font-family: "Fredoka", sans-serif;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--ink);
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-title {
-  font-size: clamp(2rem, 8.2vw, 2.5rem);
+  font-size: clamp(20px, 6.2cqw, 30px);
   font-weight: 900;
-  letter-spacing: 0.1em;
-  padding-left: 0.1em;
-  color: var(--ink);
-  text-shadow:
-    0 3px 0 #ffffff,
-    0 6px 18px rgba(59, 82, 132, 0.12);
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  color: var(--ink-blue);
 }
 
 .hero-sub {
-  margin-top: 10px;
-  font-size: 0.88rem;
+  margin-top: 0.6cqh;
+  font-size: clamp(11px, 3cqw, 14px);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
 /* ==============================
-   開獎結果卡（日系手帳卡片＋分級專屬色）
+   開獎結果卡（精緻融入橢圓窗上半部）
 ============================== */
 .result-card {
   position: relative;
   width: 100%;
-  padding: 24px 20px 26px;
-  border-radius: 28px;
+  padding: 1.7cqh 3.2cqw 1.9cqh;
+  border-radius: 22px;
   text-align: center;
   background: rgba(255, 255, 255, 0.96);
-  border: 3px solid var(--ink);
-  box-shadow: 0 10px 0 rgba(59, 82, 132, 0.14), 0 18px 36px rgba(59, 82, 132, 0.12);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 rgba(143, 82, 54, 0.14), 0 10px 22px rgba(76, 111, 150, 0.1);
   overflow: hidden;
-  animation: cardPop 0.52s cubic-bezier(0.22, 1.24, 0.36, 1) both;
+  animation: cardPop 0.5s cubic-bezier(0.22, 1.24, 0.36, 1) both;
 }
 
 .card-sheen {
@@ -286,7 +226,7 @@ body {
   background: linear-gradient(
     115deg,
     transparent 24%,
-    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.78) 50%,
     transparent 76%
   );
   transform: translateX(-130%);
@@ -299,42 +239,43 @@ body {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 15px;
+  justify-content: center;
+  padding: 0.35cqh 3.2cqw;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: clamp(11px, 2.8cqw, 13.5px);
   font-weight: 700;
   letter-spacing: 0.14em;
-  margin-bottom: 14px;
+  padding-left: calc(3.2cqw + 0.14em);
+  margin-bottom: 0.7cqh;
   border: 1.5px solid transparent;
 }
 
 .result-name {
   position: relative;
   z-index: 1;
-  font-size: clamp(2rem, 8.6vw, 2.55rem);
+  font-size: clamp(21px, 6.6cqw, 33px);
   font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.24;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
   word-break: keep-all;
 }
 
 .result-wave {
   position: relative;
   z-index: 1;
-  width: 54px;
-  height: 4px;
-  margin: 14px auto 0;
+  width: 42px;
+  height: 3.5px;
+  margin: 0.8cqh auto 0;
   border-radius: 999px;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
-/* --- 高機率（37%）：清透蘇打藍 --- */
+/* --- 高機率（小鼠 37%）：清透蘇打藍 --- */
 .result-card.tier-high {
   border-color: var(--tier-high-border);
   box-shadow:
-    0 9px 0 #d5edff,
-    0 18px 34px var(--tier-high-shadow);
+    0 5px 0 #d5edff,
+    0 10px 24px var(--tier-high-shadow);
 }
 
 .result-card.tier-high .result-tag {
@@ -351,12 +292,12 @@ body {
   background: #8ccaff;
 }
 
-/* --- 一般機率（5%）：草莓牛奶桃粉 --- */
+/* --- 一般機率（中鼠 5%）：草莓牛奶桃粉 --- */
 .result-card.tier-normal {
   border-color: var(--tier-normal-border);
   box-shadow:
-    0 9px 0 #ffd6e8,
-    0 18px 36px var(--tier-normal-shadow);
+    0 5px 0 #ffd6e8,
+    0 12px 26px var(--tier-normal-shadow);
 }
 
 .result-card.tier-normal .result-tag {
@@ -373,20 +314,20 @@ body {
   background: #ff9bc3;
 }
 
-/* --- 低機率（1% 鼠鼠布偶）：焦糖蜂蜜流金 --- */
+/* --- 低機率（大鼠 1% 鼠鼠布偶）：焦糖蜂蜜流金 --- */
 .result-card.tier-rare {
   background: linear-gradient(180deg, #fffdf4 0%, #fff3c7 100%);
   border-color: var(--tier-rare-border);
   box-shadow:
-    0 9px 0 #f7cf72,
-    0 20px 44px var(--tier-rare-shadow);
+    0 6px 0 #f7cf72,
+    0 14px 34px var(--tier-rare-shadow);
 }
 
 .result-card.tier-rare .result-tag {
   color: #6b3b00;
   background: linear-gradient(90deg, #ffe57f, #ffc145, #ffe57f);
   border-color: #f0a51d;
-  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.32);
+  box-shadow: 0 3px 10px rgba(245, 166, 35, 0.32);
 }
 
 .result-card.tier-rare .result-name {
@@ -400,7 +341,7 @@ body {
 }
 
 .result-card.tier-rare .result-wave {
-  width: 72px;
+  width: 60px;
   background: linear-gradient(90deg, #ffd24d, #ff9900, #ffd24d);
 }
 
@@ -424,11 +365,12 @@ body {
 ============================== */
 .button-stage {
   position: relative;
-  width: 234px;
-  height: 234px;
+  width: 21cqh;
+  height: 21cqh;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .orbit-ring {
@@ -439,93 +381,91 @@ body {
 
 .orbit-outer {
   inset: 0;
-  border: 1.5px dashed rgba(59, 82, 132, 0.22);
+  border: 1.5px dashed rgba(143, 82, 54, 0.28);
   animation: spinSlow 28s linear infinite;
 }
 
 .orbit-pearl {
   position: absolute;
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 2px solid var(--ink);
 }
 
 .pearl-a {
-  top: -6px;
+  top: -5px;
   left: 50%;
-  margin-left: -5.5px;
+  margin-left: -4.5px;
   background: #ff9ec2;
 }
 
 .pearl-b {
-  bottom: -6px;
+  bottom: -5px;
   left: 50%;
-  margin-left: -5.5px;
-  background: #8ad8ff;
+  margin-left: -4.5px;
+  background: #72e8ff;
 }
 
 .orbit-inner {
-  inset: 17px;
-  border: 1.5px solid rgba(59, 82, 132, 0.1);
+  inset: 1.4cqh;
+  border: 1.5px solid rgba(143, 82, 54, 0.12);
 }
 
 .button-halo {
   position: absolute;
-  inset: 26px;
+  inset: 2cqh;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 102, 0.45) 0%, transparent 72%);
-  filter: blur(14px);
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.46) 0%, transparent 72%);
+  filter: blur(12px);
   animation: haloPulse 3s ease-in-out infinite;
   pointer-events: none;
 }
 
 .draw-btn {
   position: relative;
-  width: 168px;
-  height: 168px;
+  width: 15.6cqh;
+  height: 15.6cqh;
   border-radius: 50%;
-  border: 3.5px solid var(--ink);
+  border: 3px solid var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(180deg, var(--btn-top) 0%, var(--btn-mid) 56%, var(--btn-bottom) 100%);
   box-shadow:
-    0 9px 0 var(--ink),
-    0 18px 34px rgba(255, 182, 66, 0.36),
+    0 7px 0 var(--ink),
+    0 14px 28px rgba(255, 174, 59, 0.34),
     inset 0 4px 6px rgba(255, 255, 255, 0.82);
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.18s ease;
   outline: none;
   overflow: hidden;
 }
 
-/* 棉花糖感頂部高光 */
 .draw-btn-shine {
   position: absolute;
-  top: 12px;
+  top: 10%;
   left: 50%;
   transform: translateX(-50%);
-  width: 78px;
-  height: 24px;
+  width: 48%;
+  height: 15%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
 
-/* 手繪感內圈虛線 */
 .draw-btn-stitch {
   position: absolute;
-  inset: 9px;
+  inset: 7px;
   border-radius: 50%;
-  border: 2px dashed rgba(59, 82, 132, 0.32);
+  border: 2px dashed rgba(143, 82, 54, 0.34);
   pointer-events: none;
 }
 
 .draw-btn-text {
   position: relative;
   z-index: 1;
-  font-size: 2.3rem;
+  font-size: clamp(22px, 6.8cqw, 34px);
   font-weight: 900;
   letter-spacing: 0.12em;
   padding-left: 0.12em;
@@ -537,55 +477,27 @@ body {
   filter: brightness(1.03);
   transform: translateY(-2px);
   box-shadow:
-    0 11px 0 var(--ink),
-    0 22px 38px rgba(255, 182, 66, 0.44),
+    0 9px 0 var(--ink),
+    0 18px 32px rgba(255, 174, 59, 0.42),
     inset 0 4px 6px rgba(255, 255, 255, 0.88);
 }
 
 .draw-btn:active:not(:disabled) {
-  transform: translateY(7px);
+  transform: translateY(5px);
   box-shadow:
     0 2px 0 var(--ink),
-    0 8px 16px rgba(255, 182, 66, 0.26),
+    0 6px 14px rgba(255, 174, 59, 0.24),
     inset 0 2px 4px rgba(255, 255, 255, 0.6);
 }
 
 .draw-btn:focus-visible {
   outline: 3px solid #ff8fbc;
-  outline-offset: 6px;
+  outline-offset: 5px;
 }
 
 .draw-btn:disabled {
   cursor: not-allowed;
   opacity: 0.75;
-}
-
-/* ==============================
-   底部品牌標誌：鼠鼠盒子 micebox
-============================== */
-.stage-footer {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-}
-
-.footer-brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--ink-soft);
-}
-
-.footer-en {
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  font-size: 0.92rem;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  opacity: 0.82;
 }
 
 /* ==============================
@@ -625,7 +537,7 @@ body {
   background: #fffdf7;
   border: 3.5px solid var(--ink);
   box-shadow:
-    0 12px 0 rgba(59, 82, 132, 0.22),
+    0 12px 0 rgba(143, 82, 54, 0.22),
     0 26px 60px rgba(25, 38, 68, 0.36);
   display: flex;
   flex-direction: column;
@@ -639,7 +551,7 @@ body {
   aspect-ratio: 1 / 1;
   border-radius: 22px;
   overflow: hidden;
-  border: 2.5px solid rgba(59, 82, 132, 0.2);
+  border: 2.5px solid rgba(143, 82, 54, 0.2);
   background: #ffffff;
   display: flex;
   align-items: center;
@@ -707,7 +619,7 @@ body {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -718,7 +630,7 @@ body {
 @keyframes cardPop {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(12px);
+    transform: scale(0.86) translateY(10px);
   }
   100% {
     opacity: 1;
@@ -745,11 +657,6 @@ body {
     opacity: 1;
     transform: scale(1.07);
   }
-}
-
-@keyframes blobDrift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(12px, 14px) scale(1.06); }
 }
 
 @keyframes goldShimmer {
